@@ -1,0 +1,25 @@
+=== MongoDB Authentication Verification ===
+Date: Sun, Jul 12, 2026 13:41:43
+
+1. Unauthenticated connection (no credentials):
+   $ MSYS2_ARG_CONV_EXCL="*" docker exec mongodb mongosh --quiet mongodb://localhost:27017/bigdata --eval "db.analytics.countDocuments()"
+MongoServerError: Command aggregate requires authentication
+
+2. Authenticated data loader:
+   $ docker exec nosql-app python load_mongodb.py
+=== Categories ===
+  normal    :   9711 (43.08%)
+  DoS       :   5734 (25.43%)
+  unknown   :   3757 (16.67%)
+  R2L       :   2199 (9.75%)
+  Probe     :   1106 (4.91%)
+  U2R       :     37 (0.16%)
+
+=== Samples loaded: 100 ===
+=== MongoDB load complete ===
+
+3. Web app homepage (HTTP 200 with auth):
+   HTTP Status: 200
+
+4. API endpoint (categories):
+[{"category":"normal","count":9711,"percentage":43.08},{"category":"DoS","count":5734,"percentage":25.43},{"category":"unknown","count":3757,"percentage":16.67},{"category":"R2L","count":2199,"percentage":9.75},{"category":"Probe","count":1106,"percentage":4.91},{"category":"U2R","count":37,"percentage":0.16}]

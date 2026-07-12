@@ -314,7 +314,34 @@ The NoSQL-backed web app is accessible at `http://localhost:5001`.
 
 ## Task 7: Security Assessment
 
-<!-- To be filled in Phase 7 -->
+### Procedure
+
+1. **Identified risks**: Assessed each pipeline stage (acquisition, storage, processing, database, web app) for security vulnerabilities — risks include unauthenticated HDFS, Spark job injection, plaintext MongoDB, and exposed web endpoints.
+
+2. **Full assessment documented**: Wrote `docs/security_assessment.md` covering risk/severity/mitigation for each stage, encryption strategy (data at rest + in transit), and compliance considerations (data minimization, access logging, model governance).
+
+3. **Applied security control — MongoDB authentication**: Enabled MongoDB `--auth`:
+   - Created an admin user (`admin` / `SecurePass123!`) with root role on the `admin` database.
+   - Updated `docker-compose.yml` to pass `command: mongod --auth`.
+   - Updated `nosql_app/app.py` and `nosql_app/load_mongodb.py` to connect with credentials.
+   - Restarted MongoDB and the Flask app, then verified that unauthenticated connections are rejected.
+
+### Verification
+
+```
+$ mongosh mongodb://localhost:27017/bigdata --eval "db.analytics.countDocuments()"
+MongoServerError: Command aggregate requires authentication
+```
+
+The unauthenticated connection is blocked. The Flask web app continues to function correctly with authenticated credentials at `http://localhost:5001`.
+
+### Risk Summary (Top 3)
+
+| Risk | Severity | Affected Stage | Mitigation Applied |
+|------|----------|---------------|-------------------|
+| Unauthenticated MongoDB | High | NoSQL Database | MongoDB `--auth` with admin credentials |
+| Unauthenticated Spark master | High | Processing | Network restriction (not exp., but documented) |
+| Plaintext data in transit | Medium | All stages | TLS configuration documented in assessment |
 
 ---
 
@@ -337,6 +364,5 @@ The NoSQL-backed web app is accessible at `http://localhost:5001`.
 | `docs/architecture.md` | Enterprise architecture diagram (Mermaid) with cost tradeoff discussion |
 | `evidence/phase5/shiny_app_response.txt` | R Shiny dashboard HTTP response confirming the app is live |
 | `evidence/phase6/webapp_response.html` | NoSQL web app HTML pages — home, categories, and sample records |
-| <!-- Phase 5 --> | |
-| <!-- Phase 6 --> | |
-| <!-- Phase 7 --> | |
+| `docs/security_assessment.md` | Full security risk assessment across all pipeline stages |
+| `evidence/phase7/mongodb_auth.txt` | MongoDB authentication verification — unauthenticated access rejected, auth loader + web app working |

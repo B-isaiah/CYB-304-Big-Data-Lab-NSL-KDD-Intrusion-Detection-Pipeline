@@ -144,6 +144,7 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+    command: mongod --auth
     environment:
       - MONGO_INITDB_DATABASE=bigdata
     networks:

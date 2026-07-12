@@ -2,7 +2,7 @@ from pymongo import MongoClient
 import csv
 from collections import Counter
 
-client = MongoClient("mongodb://mongodb:27017/")
+client = MongoClient("mongodb://admin:SecurePass123!@mongodb:27017/")
 db = client["bigdata"]
 
 db["analytics"].drop()

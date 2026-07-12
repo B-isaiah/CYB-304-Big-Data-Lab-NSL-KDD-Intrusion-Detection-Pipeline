@@ -3,7 +3,7 @@ from pymongo import MongoClient
 import os
 
 app = Flask(__name__)
-client = MongoClient("mongodb://mongodb:27017/")
+client = MongoClient("mongodb://admin:SecurePass123!@mongodb:27017/")
 db = client["bigdata"]
 
 INDEX_HTML = """
