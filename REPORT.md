@@ -62,13 +62,57 @@
 ## Task 2: Data Discovery
 
 ### Procedure
-<!-- To be filled in Phase 2 -->
+
+1. Created a PySpark script (`spark_jobs/data_discovery.py`) that reads the NSL-KDD training CSV from HDFS using a predefined schema with all 43 columns typed appropriately (41 numeric features + string label + integer difficulty score).
+
+2. Submitted the script to the Spark cluster via `spark-submit` with 1 GB driver/executor memory.
+
+3. The script performed:
+   - **Schema inspection** via `df.printSchema()` to confirm all 43 columns were correctly typed.
+   - **Summary statistics** via `df.describe()` on all numeric features to capture count, mean, stddev, min, and max.
+   - **Data sampling** via `df.show(5)` and `.sample()` to inspect raw row content.
+   - **Label distribution** via `df.groupBy("label").count()` to identify class frequencies.
+   - **Categorical feature distributions** for protocol_type, service, and flag.
+   - **Null value detection** via aggregation of `isNull()` checks across all columns.
+   - **Outlier analysis** via `approxQuantile()` on src_bytes.
 
 ### Anomalies & Data Quality Issues
-<!-- To be filled in Phase 2 -->
+
+**1. Near-zero variance features.** Several features are effectively constant or near-constant across all 125,973 rows:
+
+| Feature | Min | Max | StdDev |
+|---------|-----|-----|--------|
+| `num_outbound_cmds` | 0 | 0 | 0.0000 |
+| `is_host_login` | 0 | 1 | 0.0028 |
+| `urgent` | 0 | 3 | 0.0144 |
+| `num_shells` | 0 | 2 | 0.0222 |
+
+These features contribute negligible information to a classification model and may need to be dropped or investigated further.
+
+**2. Extreme outliers in src_bytes.** The source bytes feature shows severe right-skew:
+- P25 = 0, P50 = 44, P75 = 266
+- P99 = 1,379,963,888 (over 1.3 billion)
+- This range spans 9 orders of magnitude, suggesting a small number of extreme outliers that may represent data collection anomalies or genuinely massive transfers.
+
+**3. Severe class imbalance.** The training set contains 23 distinct labels, but 12 attack types have fewer than 100 samples, and several (spy=2, perl=3, phf=4) have fewer than 5:
+
+| Label | Count | Label | Count |
+|-------|-------|-------|-------|
+| normal | 67,343 | spy | 2 |
+| neptune | 41,214 | perl | 3 |
+| satan | 3,633 | phf | 4 |
+| (remaining 20 types) | 7-890 | multihop | 7 |
+
+This imbalance means any multi-class model will struggle to learn the rare classes. A binary normal-vs-attack approach, or stratified sampling/oversampling of rare classes, will be necessary.
+
+**4. No missing values.** All columns have 125,973 non-null entries — the dataset is clean in terms of completeness.
 
 ### Early-Stage Insights
-<!-- To be filled in Phase 2 -->
+
+- The dataset is surprisingly clean (no nulls) but has feature engineering challenges: three categorical features need encoding, several features have near-zero variance, and src_bytes has extreme outliers.
+- The class imbalance makes multi-class classification infeasible without mitigation — binary classification (normal vs. attack) or grouping attacks into broader categories (DoS, Probe, R2L, U2R) will be a practical choice for the ML model in Task 5.
+- The 43-column schema loaded correctly from HDFS via Spark, confirming that the ingestion pipeline (Phase 1) and the discovery pipeline (Phase 2) are properly connected.
+- Categorical features have reasonable cardinality: protocol_type (3), flag (11), service (70). One-hot encoding is feasible without excessive dimensionality.
 
 ---
 
@@ -128,7 +172,7 @@
 | `evidence/phase0/verification.txt` | Docker service status, UI reachability, MongoDB version, Spark worker count, HDFS DataNode count |
 | `evidence/phase1/dataset_inspection.txt` | Full NSL-KDD dataset inspection — row/column counts, label distribution, data quality checks |
 | `evidence/phase1/hdfs_ingestion.txt` | HDFS directory listing and file sizes after ingesting train/test CSVs |
-| <!-- Phase 2 --> | |
+| `evidence/phase2/spark_data_discovery.txt` | PySpark data discovery — schema, summary stats, label distribution, anomalies |
 | <!-- Phase 3 --> | |
 | <!-- Phase 4 --> | |
 | <!-- Phase 5 --> | |

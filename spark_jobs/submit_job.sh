@@ -8,4 +8,6 @@ shift
 docker exec spark-master /opt/spark/bin/spark-submit \
   --master spark://spark-master:7077 \
   --deploy-mode client \
+  --driver-memory 1g \
+  --executor-memory 1g \
   /spark_jobs/"$SCRIPT_NAME" "$@"
