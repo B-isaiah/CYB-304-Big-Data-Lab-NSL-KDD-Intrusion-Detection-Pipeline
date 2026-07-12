@@ -1,0 +1,33 @@
+=== Phase 0 Verification ===
+Date: Sun, Jul 12, 2026 12:51:37
+
+--- Container Status ---
+NAMES             STATUS
+nodemanager       Up About a minute (healthy)
+resourcemanager   Up About a minute (healthy)
+spark-worker      Up About a minute
+datanode          Up About a minute (healthy)
+spark-master      Up About a minute
+mongodb           Up About a minute
+namenode          Up About a minute (healthy)
+vuln-bank-web-1   Up 15 minutes (healthy)
+vuln-bank-db-1    Up 15 minutes (healthy)
+
+--- NameNode UI ---
+HTTP Status: 200
+
+--- Spark Master UI ---
+HTTP Status: 200
+
+--- ResourceManager UI ---
+HTTP Status: 302
+
+--- MongoDB Version ---
+7.0.37
+
+--- Spark Master Workers ---
+Workers:</strong> 1
+
+--- HDFS Live DataNodes ---
+"NumLiveDataNodes" : 1
+"NumLiveDataNodes" : 1

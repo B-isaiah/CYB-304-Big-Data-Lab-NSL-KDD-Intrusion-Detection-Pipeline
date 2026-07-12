@@ -1,0 +1,31 @@
+# Docker volumes - managed by Docker, not git
+hadoop_namenode/
+hadoop_datanode/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+venv/
+.venv/
+
+# R
+.RData
+.Rhistory
+.Ruserdata
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
