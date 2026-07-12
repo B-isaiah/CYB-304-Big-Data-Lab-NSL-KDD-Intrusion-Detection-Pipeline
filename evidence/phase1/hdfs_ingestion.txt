@@ -1,0 +1,7 @@
+drwxr-xr-x   - root supergroup          0 2026-07-12 11:57 /user/root/nsl-kdd/processed
+drwxr-xr-x   - root supergroup          0 2026-07-12 11:57 /user/root/nsl-kdd/raw
+-rw-r--r--   1 root supergroup    3441513 2026-07-12 11:57 /user/root/nsl-kdd/raw/KDDTest+.txt
+-rw-r--r--   1 root supergroup   19109424 2026-07-12 11:57 /user/root/nsl-kdd/raw/KDDTrain+.txt
+
+3.3 M   3.3 M   /user/root/nsl-kdd/raw/KDDTest+.txt
+18.2 M  18.2 M  /user/root/nsl-kdd/raw/KDDTrain+.txt

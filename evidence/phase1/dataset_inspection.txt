@@ -1,0 +1,85 @@
+======================================================================
+NSL-KDD DATASET INSPECTION REPORT
+======================================================================
+
+--- Train Set: KDDTrain+.txt (18.22 MB) ---
+  Rows: 125,973
+  Columns: 43
+  Column names match NSL-KDD standard (42 features + label + difficulty)
+  Unique labels: 23 (Normal + 22 attack types)
+  Label distribution (top 10):
+    normal              :  67,343 (53.46%)
+    neptune             :  41,214 (32.72%)
+    satan               :   3,633 ( 2.88%)
+    ipsweep             :   3,599 ( 2.86%)
+    portsweep           :   2,931 ( 2.33%)
+    smurf               :   2,646 ( 2.10%)
+    nmap                :   1,493 ( 1.19%)
+    back                :     956 ( 0.76%)
+    teardrop            :     892 ( 0.71%)
+    warezclient         :     890 ( 0.71%)
+  Normal vs Attack: 67,343 / 58,630 (ratio 1:1.15)
+  Rows with missing values: 0
+  Duplicate rows: 0
+  Categorical features: protocol_type, service, flag
+    protocol_type values (3): ['icmp', 'tcp', 'udp']
+    service values (70): ['IRC', 'X11', 'Z39_50', 'aol', 'auth', 'bgp', 'courier', 'csnet_ns', 'ctf', 'daytime']... (70 total)
+    flag values (11): ['OTH', 'REJ', 'RSTO', 'RSTOS0', 'RSTR', 'S0', 'S1', 'S2', 'S3', 'SF', 'SH']
+
+--- Test Set: KDDTest+.txt (3.28 MB) ---
+  Rows: 22,544
+  Columns: 43
+  Column names match NSL-KDD standard (42 features + label + difficulty)
+  Unique labels: 38 (Normal + 37 attack types)
+  Label distribution (top 10):
+    normal              :   9,711 (43.08%)
+    neptune             :   4,657 (20.66%)
+    guess_passwd        :   1,231 ( 5.46%)
+    mscan               :     996 ( 4.42%)
+    warezmaster         :     944 ( 4.19%)
+    apache2             :     737 ( 3.27%)
+    satan               :     735 ( 3.26%)
+    processtable        :     685 ( 3.04%)
+    smurf               :     665 ( 2.95%)
+    back                :     359 ( 1.59%)
+  Normal vs Attack: 9,711 / 12,833 (ratio 1:0.76)
+  Rows with missing values: 0
+  Duplicate rows: 0
+  Categorical features: protocol_type, service, flag
+    protocol_type values (3): ['icmp', 'tcp', 'udp']
+    service values (64): ['IRC', 'X11', 'Z39_50', 'auth', 'bgp', 'courier', 'csnet_ns', 'ctf', 'daytime', 'discard']... (64 total)
+    flag values (11): ['OTH', 'REJ', 'RSTO', 'RSTOS0', 'RSTR', 'S0', 'S1', 'S2', 'S3', 'SF', 'SH']
+
+--- Train 20% Set: KDDTrain+_20Percent.txt (3.64 MB) ---
+  Rows: 25,192
+  Columns: 43
+  Column names match NSL-KDD standard (42 features + label + difficulty)
+  Unique labels: 22 (Normal + 21 attack types)
+  Label distribution (top 10):
+    normal              :  13,449 (53.39%)
+    neptune             :   8,282 (32.88%)
+    ipsweep             :     710 ( 2.82%)
+    satan               :     691 ( 2.74%)
+    portsweep           :     587 ( 2.33%)
+    smurf               :     529 ( 2.10%)
+    nmap                :     301 ( 1.19%)
+    back                :     196 ( 0.78%)
+    teardrop            :     188 ( 0.75%)
+    warezclient         :     181 ( 0.72%)
+  Normal vs Attack: 13,449 / 11,743 (ratio 1:1.15)
+  Rows with missing values: 0
+  Duplicate rows: 0
+  Categorical features: protocol_type, service, flag
+    protocol_type values (3): ['icmp', 'tcp', 'udp']
+    service values (66): ['IRC', 'X11', 'Z39_50', 'auth', 'bgp', 'courier', 'csnet_ns', 'ctf', 'daytime', 'discard']... (66 total)
+    flag values (11): ['OTH', 'REJ', 'RSTO', 'RSTOS0', 'RSTR', 'S0', 'S1', 'S2', 'S3', 'SF', 'SH']
+
+======================================================================
+KEY CHALLENGES IDENTIFIED
+======================================================================
+1. No header row in the original CSV files - column names must be assigned manually
+2. Class imbalance: certain attack types are rare (e.g., only a few dozen samples)
+3. Categorical features (protocol_type, service, flag) require encoding for ML
+4. Large number of features (41) with some potentially near-zero variance
+5. Difficulty score column (last column) may need separate handling
+6. String labels vs binary classification (normal vs attack) tradeoff
