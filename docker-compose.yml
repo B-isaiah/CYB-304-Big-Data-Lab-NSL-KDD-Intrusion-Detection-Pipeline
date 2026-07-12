@@ -149,6 +149,21 @@ services:
     networks:
       - bigdata-net
 
+  nosql-app:
+    build: ./nosql_app
+    container_name: nosql-app
+    hostname: nosql-app
+    restart: unless-stopped
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./data:/data:rw
+    networks:
+      - bigdata-net
+    depends_on:
+      mongodb:
+        condition: service_started
+
 volumes:
   hadoop_namenode:
   hadoop_datanode:

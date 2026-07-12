@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NSL-KDD Analytics Dashboard</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; background: #fff; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #4CAF50; color: white; }
+        tr:hover { background: #f1f1f1; }
+        .card { background: #fff; padding: 15px; margin: 15px 0; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav { margin: 15px 0; }
+        .nav a { padding: 8px 16px; background: #4CAF50; color: white; text-decoration: none; border-radius: 3px; margin-right: 10px; }
+        .nav a:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+    <h1>NSL-KDD Analytics Dashboard</h1>
+    <div class="nav">
+        <a href="/">Home</a>
+        <a href="/categories">Attack Categories</a>
+        <a href="/samples">Sample Records</a>
+        <a href="/api/categories">API: Categories</a>
+    </div>
+    <div class="card">
+        <h2>Dataset Overview</h2>
+        <p><strong>Dataset:</strong> NSL-KDD</p>
+        <p><strong>Test Samples:</strong> 22544</p>
+        <p><strong>Attack Classes:</strong> 38</p>
+        <p><strong>Categories:</strong> 6</p>
+    </div>
+    <div class="card">
+        <h2>Attack Category Distribution</h2>
+        <table>
+            <tr><th>Category</th><th>Count</th><th>Percentage</th></tr>
+            
+            <tr>
+                <td>normal</td>
+                <td>9711</td>
+                <td>43.08%</td>
+            </tr>
+            
+            <tr>
+                <td>DoS</td>
+                <td>5734</td>
+                <td>25.43%</td>
+            </tr>
+            
+            <tr>
+                <td>unknown</td>
+                <td>3757</td>
+                <td>16.67%</td>
+            </tr>
+            
+            <tr>
+                <td>R2L</td>
+                <td>2199</td>
+                <td>9.75%</td>
+            </tr>
+            
+            <tr>
+                <td>Probe</td>
+                <td>1106</td>
+                <td>4.91%</td>
+            </tr>
+            
+            <tr>
+                <td>U2R</td>
+                <td>37</td>
+                <td>0.16%</td>
+            </tr>
+            
+        </table>
+    </div>
+</body>
+</html>
+    <html><body style="font-family:Arial;margin:20px">
+    <h1>Attack Categories</h1>
+    <a href="/" style="padding:8px 16px;background:#4CAF50;color:white;text-decoration:none;border-radius:3px">Back</a>
+    <table border="1" cellpadding="8" style="margin-top:15px;border-collapse:collapse">
+    <tr style="background:#4CAF50;color:white"><th>Category</th><th>Count</th><th>Percentage</th></tr>
+    <tr><td>normal</td><td>9711</td><td>43.08%</td></tr><tr><td>DoS</td><td>5734</td><td>25.43%</td></tr><tr><td>unknown</td><td>3757</td><td>16.67%</td></tr><tr><td>R2L</td><td>2199</td><td>9.75%</td></tr><tr><td>Probe</td><td>1106</td><td>4.91%</td></tr><tr><td>U2R</td><td>37</td><td>0.16%</td></tr>
+    </table></body></html>
+    
+    <html><body style="font-family:Arial;margin:20px">
+    <h1>Sample Records (first 50)</h1>
+    <a href="/" style="padding:8px 16px;background:#4CAF50;color:white;text-decoration:none;border-radius:3px">Back</a>
+    <table border="1" cellpadding="5" style="margin-top:15px;border-collapse:collapse;font-size:12px">
+    <tr style="background:#4CAF50;color:white">
+    <th>Label</th><th>Type</th><th>Protocol</th><th>Service</th><th>Flag</th><th>Src Bytes</th><th>Dst Bytes</th><th>Difficulty</th></tr>
+    <tr><td>neptune</td><td>Attack</td><td>tcp</td><td>private</td><td>REJ</td><td>0</td><td>0</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>private</td><td>REJ</td><td>0</td><td>0</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>ftp_data</td><td>SF</td><td>12983</td><td>0</td><td>21</td></tr><tr><td>saint</td><td>Attack</td><td>icmp</td><td>eco_i</td><td>SF</td><td>20</td><td>0</td><td>15</td></tr><tr><td>mscan</td><td>Attack</td><td>tcp</td><td>telnet</td><td>RSTO</td><td>0</td><td>15</td><td>11</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>267</td><td>14515</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>smtp</td><td>SF</td><td>1022</td><td>387</td><td>21</td></tr><tr><td>guess_passwd</td><td>Attack</td><td>tcp</td><td>telnet</td><td>SF</td><td>129</td><td>174</td><td>15</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>327</td><td>467</td><td>21</td></tr><tr><td>guess_passwd</td><td>Attack</td><td>tcp</td><td>ftp</td><td>SF</td><td>26</td><td>157</td><td>7</td></tr><tr><td>mscan</td><td>Attack</td><td>tcp</td><td>telnet</td><td>SF</td><td>0</td><td>0</td><td>9</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>smtp</td><td>SF</td><td>616</td><td>330</td><td>18</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>private</td><td>REJ</td><td>0</td><td>0</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>telnet</td><td>S0</td><td>0</td><td>0</td><td>18</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>telnet</td><td>SF</td><td>773</td><td>364200</td><td>14</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>350</td><td>3610</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>213</td><td>659</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>246</td><td>2090</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>udp</td><td>private</td><td>SF</td><td>45</td><td>44</td><td>15</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>private</td><td>REJ</td><td>0</td><td>0</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>ldap</td><td>REJ</td><td>0</td><td>0</td><td>21</td></tr><tr><td>mscan</td><td>Attack</td><td>tcp</td><td>pop_3</td><td>S0</td><td>0</td><td>0</td><td>18</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>196</td><td>1823</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>277</td><td>1816</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>courier</td><td>REJ</td><td>0</td><td>0</td><td>18</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>discard</td><td>RSTO</td><td>0</td><td>0</td><td>20</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>294</td><td>6442</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>300</td><td>440</td><td>21</td></tr><tr><td>smurf</td><td>Attack</td><td>icmp</td><td>ecr_i</td><td>SF</td><td>520</td><td>0</td><td>18</td></tr><tr><td>normal</td><td>Normal</td><td>udp</td><td>private</td><td>SF</td><td>54</td><td>51</td><td>17</td></tr><tr><td>apache2</td><td>Attack</td><td>tcp</td><td>http</td><td>RSTR</td><td>76944</td><td>1</td><td>14</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>smtp</td><td>SF</td><td>720</td><td>281</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>301</td><td>19794</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>udp</td><td>private</td><td>SF</td><td>1</td><td>1</td><td>1</td></tr><tr><td>satan</td><td>Attack</td><td>tcp</td><td>private</td><td>REJ</td><td>0</td><td>0</td><td>19</td></tr><tr><td>mscan</td><td>Attack</td><td>tcp</td><td>imap4</td><td>RSTO</td><td>0</td><td>44</td><td>14</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>209</td><td>12894</td><td>21</td></tr><tr><td>buffer_overflow</td><td>Attack</td><td>tcp</td><td>ftp</td><td>SF</td><td>220</td><td>688</td><td>1</td></tr><tr><td>normal</td><td>Normal</td><td>udp</td><td>domain_u</td><td>SF</td><td>43</td><td>71</td><td>20</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>ftp_data</td><td>SF</td><td>88382</td><td>0</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>private</td><td>S0</td><td>0</td><td>0</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>277</td><td>4968</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>321</td><td>2715</td><td>21</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>335</td><td>3228</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>mtp</td><td>REJ</td><td>0</td><td>0</td><td>20</td></tr><tr><td>normal</td><td>Normal</td><td>tcp</td><td>http</td><td>SF</td><td>234</td><td>3236</td><td>21</td></tr><tr><td>neptune</td><td>Attack</td><td>tcp</td><td>systat</td><td>S0</td><td>0</td><td>0</td><td>19</td></tr><tr><td>back</td><td>Attack</td><td>tcp</td><td>http</td><td>SF</td><td>54540</td><td>8314</td><td>12</td></tr><tr><td>mscan</td><td>Attack</td><td>tcp</td><td>telnet</td><td>S0</td><td>0</td><td>0</td><td>18</td></tr><tr><td>normal</td><td>Normal</td><td>udp</td><td>private</td><td>SF</td><td>46</td><td>45</td><td>14</td></tr>
+    </table></body></html>
+    

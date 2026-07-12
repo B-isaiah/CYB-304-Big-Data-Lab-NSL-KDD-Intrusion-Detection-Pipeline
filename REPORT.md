@@ -258,7 +258,57 @@ The R Shiny dashboard is accessible at `http://localhost:3838` and provides inte
 
 ## Task 6: NoSQL Web App
 
-<!-- To be filled in Phase 6 -->
+### Procedure
+
+1. **MongoDB schema design**: Created three collections in MongoDB (`bigdata` database):
+   - `analytics` — Attack category aggregation results (category, count, percentage)
+   - `samples` — 100 sample records from the test set with full feature details
+   - `metadata` — Dataset overview information (name, sample count, class count)
+
+2. **Data loading**: Wrote `nosql_app/load_mongodb.py` to read the processed NSL-KDD CSV, compute category-level statistics, and insert them into MongoDB via `pymongo`.
+
+3. **Web app**: Built a Flask web app (`nosql_app/app.py`) with three pages:
+   - **Home** — Dataset overview card + attack category distribution table
+   - **Attack Categories** — Detailed breakdown by category
+   - **Sample Records** — First 50 test records with label, protocol, service, flag, and byte counts
+   - **JSON API** — `/api/categories` returns the analytics data as JSON
+
+4. **Deployment**: The Flask app runs in a Docker container connected to the `bigdata-net` network, with a mapped port of 5001.
+
+### Data Model
+
+```javascript
+// analytics collection
+{
+  "category": "DoS",       // normal, DoS, Probe, R2L, U2R
+  "count": 5734,           // number of test samples
+  "percentage": 25.43      // percentage of total test set
+}
+
+// samples collection
+{
+  "duration": 0,
+  "protocol_type": "tcp",
+  "service": "ftp_data",
+  "flag": "SF",
+  "src_bytes": 491,
+  "dst_bytes": 0,
+  "label": "normal",
+  "is_attack": 0,
+  "difficulty": 20
+}
+```
+
+### Why NoSQL?
+
+MongoDB's document model fit this use case well because:
+- **Schema flexibility**: Each collection can have a different structure without migrations. The analytics data has different fields than the sample records.
+- **Scalability**: MongoDB's sharding would allow distributing the NSL-KDD data across multiple nodes as the dataset grows. The document model also handles the semi-structured nature of network logs (variable-length fields, nested connection metadata) better than a rigid relational schema.
+- **Development speed**: No JOINs, no migrations — just insert and query. The Flask app was straightforward to write with `pymongo`.
+
+### Web App Access
+
+The NoSQL-backed web app is accessible at `http://localhost:5001`.
 
 ---
 
@@ -286,6 +336,7 @@ The R Shiny dashboard is accessible at `http://localhost:3838` and provides inte
 | `evidence/phase3/spark_ui.txt` | Spark UI and Master status captured during job execution |
 | `docs/architecture.md` | Enterprise architecture diagram (Mermaid) with cost tradeoff discussion |
 | `evidence/phase5/shiny_app_response.txt` | R Shiny dashboard HTTP response confirming the app is live |
+| `evidence/phase6/webapp_response.html` | NoSQL web app HTML pages — home, categories, and sample records |
 | <!-- Phase 5 --> | |
 | <!-- Phase 6 --> | |
 | <!-- Phase 7 --> | |
