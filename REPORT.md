@@ -179,7 +179,35 @@ The Spark application registered and executed on the cluster (app ID `app-202607
 
 ## Task 4: Enterprise Architecture Design
 
-<!-- To be filled in Phase 4 -->
+### Architecture Overview
+
+The architecture follows a layered pipeline design: **Data Sources → Ingestion → Storage → Processing → Analytics → Visualization**, with a NoSQL-backed web app and a cross-cutting security layer. The full architecture diagram is in `docs/architecture.md` (Mermaid syntax).
+
+### Diagram Summary
+
+```mermaid
+flowchart LR
+    A1["NSL-KDD Dataset"] --> B1["Python Script"] --> B2["hdfs dfs -put"] --> C1["HDFS"]
+    C1 --> D1["Apache Spark"] --> D2["PySpark Jobs"]
+    D2 --> E1["R / R Shiny"] --> E2["Dashboard"]
+    D2 --> F1["MongoDB"] --> F2["Web App"]
+```
+
+### Key Design Decisions
+
+- **Open-source stack** (Hadoop, Spark, MongoDB, R) — zero licensing cost, which is critical for a university lab or a startup POC.
+- **Single-node pseudo-distributed** mode — proves the pipeline end-to-end without requiring a multi-node cluster. All distributed concepts (shuffle, HDFS replication, Spark partitioning) still apply because the software operates in distributed mode even on one machine.
+- **CSV format** for storage — simple and human-readable for a 18 MB dataset. In production, Parquet/ORC with compression would be used.
+- **MongoDB for Task 6** — chosen for its flexible document model, which fits the semi-structured analytics output. No complex joins or schema migrations needed.
+
+### Cost Tradeoff Summary
+
+| Aspect | Lab (Implemented) | Enterprise Alternative | Rationale |
+|--------|------------------|----------------------|-----------|
+| Compute | Docker on laptop | Cloud VMs or bare-metal | Lab needs minimal resources |
+| Storage | Local volumes | Cloud object store + HDFS | Local is free; cloud scales |
+| Processing | Spark standalone | YARN / K8s | Standalone is simpler for 1-node |
+| Database | MongoDB single | Replica set + sharding | Single node proves the schema |
 
 ---
 
@@ -217,7 +245,7 @@ The Spark application registered and executed on the cluster (app ID `app-202607
 | `evidence/phase2/spark_data_discovery.txt` | PySpark data discovery — schema, summary stats, label distribution, anomalies |
 | `evidence/phase3/analytics_output.txt` | PySpark analytics — narrow vs wide timing, cached vs uncached, join plan, attack category aggregation |
 | `evidence/phase3/spark_ui.txt` | Spark UI and Master status captured during job execution |
-| <!-- Phase 4 --> | |
+| `docs/architecture.md` | Enterprise architecture diagram (Mermaid) with cost tradeoff discussion |
 | <!-- Phase 5 --> | |
 | <!-- Phase 6 --> | |
 | <!-- Phase 7 --> | |
