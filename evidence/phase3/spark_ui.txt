@@ -1,3 +1,8 @@
-=== Spark UI - Active Jobs ===
+=== Spark Master UI (localhost:8080) ===
 
-=== Spark Master UI ===
+=== YARN ResourceManager UI (localhost:8088) ===
+
+=== HDFS NameNode UI (localhost:9870) ===
+<title>Hadoop Administration</title>
+
+=== Spark Worker (localhost:8081) ===

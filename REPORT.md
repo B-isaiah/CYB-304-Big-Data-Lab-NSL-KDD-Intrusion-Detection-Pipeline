@@ -347,7 +347,24 @@ The unauthenticated connection is blocked. The Flask web app continues to functi
 
 ## Reflective Summary
 
-<!-- To be filled in Phase 8 -->
+This lab demonstrated a complete big data pipeline on a single machine using Docker containers, processing the NSL-KDD network intrusion dataset through acquisition, distributed storage, batch analytics, machine learning, and interactive visualization.
+
+**Key achievements:**
+
+- **End-to-end pipeline integration**: All 7 tasks connect into a coherent workflow — HDFS feeds Spark, Spark exports CSVs for R, R trains a model served by Shiny, and the same data populates a MongoDB-backed Flask web app. The architecture is reproducible and self-documenting via `docker-compose.yml`.
+
+- **Distributed computing concepts in practice**: The Spark analytics section concretely demonstrated narrow vs. wide transformation costs (2.9x slowdown due to shuffle), caching behavior (1.2x speedup on small data), and query plan analysis (SortMergeJoin vs. BroadcastJoin selection by AQE).
+
+- **Practical ML deployment**: The Random Forest model (77.9% accuracy, 96.8% precision) showed what is achievable with a 30K-sample subset on a laptop. The Shiny dashboard made the results accessible without requiring Python/ML expertise.
+
+- **Applied security**: Rather than just documenting risks, a real security control (MongoDB authentication) was implemented and verified, demonstrating how to move from "development mode" toward a production-ready posture.
+
+**Limitations and future work:**
+
+- The pseudo-distributed setup cannot demonstrate true horizontal scaling, HDFS rack awareness, or network-level partitioning effects that would appear on a multi-node cluster.
+- The ML model was limited to binary classification; a multi-class model with oversampling and hyperparameter tuning would yield richer results but required more training data and time.
+- Security hardening (TLS everywhere, HDFS permissions, Spark auth, web app login) was documented but only partially implemented due to lab scope constraints.
+- A cloud deployment (AWS EMR + S3 + DocumentDB) would demonstrate the enterprise-ready version of this same architecture with auto-scaling, managed security, and cost optimization.
 
 ---
 
