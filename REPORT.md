@@ -213,7 +213,46 @@ flowchart LR
 
 ## Task 5: ML and Dashboard with R / R Shiny
 
-<!-- To be filled in Phase 5 -->
+### Procedure
+
+1. **Data export**: Used PySpark to add a binary `is_attack` column (0=normal, 1=attack) to both training and test sets, then exported as single CSV files to `/data/processed/` for R access.
+
+2. **Model training**: Built a Random Forest classifier (100 trees, mtry=6) in R using the `randomForest` package, trained on 30,000 samples from the NSL-KDD training set. The model was saved as `data/processed/rf_model.rds`.
+
+3. **Model evaluation**: Tested on the full 22,544-row test set — computed confusion matrix, accuracy, precision, recall, and F1 score.
+
+4. **Shiny dashboard**: Built an R Shiny app (`r_shiny_app/app.R`) with four tabs:
+   - **Confusion Matrix** — heatmap of predicted vs. actual classifications
+   - **Feature Importance** — bar plot of the top 15 features by MeanDecreaseGini
+   - **Predictions** — table showing 20 sample predictions with correctness indicators
+   - **Label Distribution** — bar chart of class balance in the training set
+
+5. **Deployment**: The Shiny app runs in a Docker container (port 3838) based on `rocker/shiny:4.4` with required R packages.
+
+### Model Performance
+
+| Metric | Value |
+|--------|-------|
+| Accuracy | 77.93% |
+| Precision | 96.83% |
+| Recall | 63.30% |
+| F1 Score | 0.766 |
+
+```
+Confusion Matrix:
+          Reference
+Predicted    0     1
+       0  9445  4710
+       1   266  8123
+```
+
+- **High precision (96.8%)**: When the model predicts "attack," it is very likely correct. This means few false alarms.
+- **Moderate recall (63.3%)**: The model misses about 37% of actual attacks. This is partly due to the class imbalance in the training data and the 30,000-sample training subset (some rare attacks had too few examples to learn from).
+- **Top features**: `src_bytes`, `dst_bytes`, `same_srv_rate`, `dst_host_same_srv_rate`, and `logged_in` were the most important predictors, consistent with known NSL-KDD feature relevance.
+
+### Dashboard
+
+The R Shiny dashboard is accessible at `http://localhost:3838` and provides interactive exploration of model results, feature importances, and data distributions.
 
 ---
 
@@ -246,6 +285,7 @@ flowchart LR
 | `evidence/phase3/analytics_output.txt` | PySpark analytics — narrow vs wide timing, cached vs uncached, join plan, attack category aggregation |
 | `evidence/phase3/spark_ui.txt` | Spark UI and Master status captured during job execution |
 | `docs/architecture.md` | Enterprise architecture diagram (Mermaid) with cost tradeoff discussion |
+| `evidence/phase5/shiny_app_response.txt` | R Shiny dashboard HTTP response confirming the app is live |
 | <!-- Phase 5 --> | |
 | <!-- Phase 6 --> | |
 | <!-- Phase 7 --> | |
