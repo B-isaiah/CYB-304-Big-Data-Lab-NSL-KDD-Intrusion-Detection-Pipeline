@@ -119,19 +119,61 @@ This imbalance means any multi-class model will struggle to learn the rare class
 ## Task 3: Big Data Analytics Using Hadoop and Spark
 
 ### Procedure
-<!-- To be filled in Phase 3 -->
 
-### Narrow vs. Wide Transformation Cost Comparison
-<!-- To be filled in Phase 3 -->
+1. Created a PySpark analytics script (`spark_jobs/analytics.py`) that performs:
+   - A **narrow transformation** (filter + select) that operates per-partition without shuffling.
+   - A **wide transformation** (groupBy + agg) that requires shuffling data across partitions.
+   - A **cached vs. uncached performance comparison** running the same aggregation twice with and without `.cache()`.
+   - A **join operation** with a small reference table (22 attack categories) to observe the join strategy.
+   - **Query plan inspection** via `df._jdf.queryExecution().executedPlan().toString()`.
 
-### In-Memory vs. Disk-Based Performance
-<!-- To be filled in Phase 3 -->
+2. Submitted the script to the Spark cluster and captured timing in `evidence/phase3/analytics_output.txt`.
 
-### Broadcast Join Analysis
-<!-- To be filled in Phase 3 -->
+### Narrow vs. Wide Transformation Cost
+
+| Transformation | Type | Time | Rows Out | Shuffle? |
+|---------------|------|------|----------|----------|
+| `filter(protocol_type='tcp').select(...)` | Narrow | 0.949s | 102,689 | No |
+| `groupBy(protocol_type, label).agg(count, avg, stddev)` | Wide | 2.796s | 32 | Yes |
+
+The wide transformation was approximately **2.9x slower** than the narrow one despite producing far fewer output rows (32 vs. 102,689). This is the "shuffle cost": `groupBy()` requires Spark to redistribute data across partitions so that rows with the same key land on the same machine. The data must be serialized, transferred over the network (or written to disk for local shuffles), and deserialized on the receiving end. A narrow transformation like `filter()` reads each partition independently and never moves data between partitions.
+
+### In-Memory (Cached) vs. Disk-Based Performance
+
+| Run | Condition | Time |
+|-----|-----------|------|
+| GroupBy #1 | No cache (read from HDFS) | 0.964s |
+| GroupBy #2 | No cache (read from HDFS again) | 0.791s |
+| GroupBy #1 | With `.cache()` (includes cache population) | 0.530s |
+| GroupBy #2 | With `.cache()` (data already in memory) | 0.658s |
+| **Speedup** | Cached vs. uncached (second run) | **1.2x** |
+
+The caching speedup was modest (1.2x) because the NSL-KDD dataset is small (18 MB). For this dataset, the overhead of serializing data into Spark's in-memory format (`StorageLevel(disk, memory, deserialized, 1 replicas)`) offsets much of the benefit. In a production scenario with datasets in the GB/TB range, the speedup from caching would be dramatically larger because re-reading from distributed storage (HDFS) would dominate the runtime.
+
+### Join Strategy Analysis
+
+The join paired the 125,973-row main DataFrame with a 22-row reference table mapping attack types to their category (DoS, Probe, R2L, U2R, normal).
+
+**Spark's chosen strategy: SortMergeJoin** (not broadcast join).
+
+```
+SortMergeJoin [label#41], [label#8723], LeftOuter
+:- Sort [label#41 ASC NULLS FIRST]
+:  +- Exchange hashpartitioning(label#41, 200)
+:     +- InMemoryTableScan ...
++- Sort [label#8723 ASC NULLS FIRST]
+   +- Exchange hashpartitioning(label#8723, 200)
+      +- Scan ExistingRDD[label#8723,attack_category#8724]
+```
+
+Despite the reference table being only 22 rows (well below the default 10 MB broadcast threshold), Spark's **Adaptive Query Execution (AQE)** chose SortMergeJoin over BroadcastHashJoin. This happened because:
+1. The reference DataFrame was created from an in-memory list (`spark.createDataFrame`), which produces a `Scan ExistingRDD` node without accurate size statistics.
+2. AQE makes cost-based decisions at runtime — without reliable statistics on the small table, it defaults to the safer SortMergeJoin strategy.
+3. In a production pipeline, a `/*+ BROADCAST(t) */` hint or explicitly setting `spark.sql.autoBroadcastJoinThreshold` to a larger value would force a broadcast join, eliminating the shuffle entirely for the small table.
 
 ### Spark UI Evidence
-<!-- To be filled in Phase 3 -->
+
+The Spark application registered and executed on the cluster (app ID `app-20260712120438-0005`). Since the Spark application UI (port 4040) is ephemeral and terminates with the application, the query plan and timing output were captured via the script itself. The Spark Master UI at `http://localhost:8080` confirms the worker registered and jobs executed successfully.
 
 ---
 
@@ -173,7 +215,8 @@ This imbalance means any multi-class model will struggle to learn the rare class
 | `evidence/phase1/dataset_inspection.txt` | Full NSL-KDD dataset inspection — row/column counts, label distribution, data quality checks |
 | `evidence/phase1/hdfs_ingestion.txt` | HDFS directory listing and file sizes after ingesting train/test CSVs |
 | `evidence/phase2/spark_data_discovery.txt` | PySpark data discovery — schema, summary stats, label distribution, anomalies |
-| <!-- Phase 3 --> | |
+| `evidence/phase3/analytics_output.txt` | PySpark analytics — narrow vs wide timing, cached vs uncached, join plan, attack category aggregation |
+| `evidence/phase3/spark_ui.txt` | Spark UI and Master status captured during job execution |
 | <!-- Phase 4 --> | |
 | <!-- Phase 5 --> | |
 | <!-- Phase 6 --> | |

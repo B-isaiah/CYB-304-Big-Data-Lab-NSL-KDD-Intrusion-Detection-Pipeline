@@ -1,0 +1,80 @@
+================================================================================
+PHASE 3: BIG DATA ANALYTICS USING HADOOP AND SPARK
+================================================================================
+
+Dataset loaded: 125,973 rows, 43 columns
+
+--- NARROW TRANSFORMATION: filter + select (no shuffle) ---
+  Operation: filter(protocol_type='tcp').select(features)
+  Result rows: 102,689
+  Time: 0.922s
+  Why narrow: filter() reads each partition independently; no data needs to move between partitions (no shuffle).
+
+--- WIDE TRANSFORMATION: groupBy + agg (requires shuffle) ---
+  Operation: groupBy(protocol_type, label).agg(count, avg, stddev)
+  Result rows: 32
+  Time: 2.734s
+  Why wide: groupBy() requires shuffling data across partitions to group matching keys together — this is the shuffle cost.
+
+================================================================================
+IN-MEMORY (CACHED) VS DISK-BASED PERFORMANCE COMPARISON
+================================================================================
+
+--- RUN 1: Without caching (read from disk/network each time) ---
+  First groupBy+agg: 1.056s
+  Second groupBy+agg (same, no cache): 0.602s
+
+--- RUN 2: With caching (data in memory after first read) ---
+  First groupBy+agg (cache): 0.614s
+  Second groupBy+agg (cached data): 0.677s
+
+--- Performance Summary ---
+  Without cache (disk-based, first):  1.056s
+  Without cache (disk-based, second): 0.602s
+  With cache (in-memory, first):      0.614s (includes cache population)
+  With cache (in-memory, second):     0.677s (data already cached)
+
+================================================================================
+JOIN OPERATION WITH BROADCAST JOIN ANALYSIS
+================================================================================
+
+Reference table (attack categories): 22 rows
+  Join result rows: 125,973
+  Join time: 1.247s
+
+--- Query Plan (check for BroadcastHashJoin) ---
+AdaptiveSparkPlan isFinalPlan=false
++- Project [label#41, attack_category#8724, protocol_type#1, src_bytes#4, dst_bytes#5, duration#0, difficulty#42]
+   +- SortMergeJoin [label#41], [label#8723], LeftOuter
+      :- Sort [label#41 ASC NULLS FIRST], false, 0
+      :  +- Exchange hashpartitioning(label#41, 200), ENSURE_REQUIREMENTS, [plan_id=1074]
+      :     +- InMemoryTableScan [duration#0, protocol_type#1, src_bytes#4, dst_bytes#5, label#41, difficulty#42]
+      :           +- InMemoryRelation [duration#0, protocol_type#1, service#2, flag#3, src_bytes#4, dst_bytes#5, land#6, wrong_fragment#7, urgent#8, hot#9, num_failed_logins#10, logged_in#11, num_compromised#12, root_shell#13, su_attempted#14, num_root#15, num_file_creations#16, num_shells#17, num_access_files#18, num_outbound_cmds#19, is_host_login#20, is_guest_login#21, count#22, srv_count#23, ... 19 more fields], StorageLevel(disk, memory, deserialized, 1 replicas)
+      :                 +- AdaptiveSparkPlan isFinalPlan=true
+                           +- == Final Plan ==
+                              ShuffleQueryStage 0
+                              +- Exchange RoundRobinPartitioning(2), REPARTITION_BY_NUM, [plan_id=6]
+                                 +- FileScan csv [duration#0,protocol_type#1,service#2,flag#3,src_bytes#4,dst_bytes#5,land#6,wrong_fragment#7,urgent#8,hot#9,num_failed_logins#10,logged_in#11,num_compromised#12,root_shell#13,su_attempted#14,num_root#15,num_file_creations#16,num_shells#17,num_access_files#18,num_outbound_cmds#19,is_host_login#20,is_guest_login#21,count#22,srv_count#23,... 19 more fields] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://namenode:8020/user/root/nsl-kdd/raw/KDDTrain+.txt], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<duration:int,protocol_type:string,service:string,flag:string,src_bytes:int,dst_bytes:int,l...
+                           +- == Initial Plan ==
+                              Exchange RoundRobinPartitioning(2), REPARTITION_BY_NUM, [plan_id=6]
+                              +- FileScan csv [duration#0,protocol_type#1,service#2,flag#3,src_bytes#4,dst_bytes#5,land#6,wrong_fragment#7,urgent#8,hot#9,num_failed_logins#10,logged_in#11,num_compromised#12,root_shell#13,su_attempted#14,num_root#15,num_file_creations#16,num_shells#17,num_access_files#18,num_outbound_cmds#19,is_host_login#20,is_guest_login#21,count#22,srv_count#23,... 19 more fields] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://namenode:8020/user/root/nsl-kdd/raw/KDDTrain+.txt], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<duration:int,protocol_type:string,service:string,flag:string,src_bytes:int,dst_bytes:int,l...
+      +- Sort [label#8723 ASC NULLS FIRST], false, 0
+         +- Exchange hashpartitioning(label#8723, 200), ENSURE_REQUIREMENTS, [plan_id=1075]
+            +- Filter isnotnull(label#8723)
+               +- Scan ExistingRDD[label#8723,attack_category#8724]
+
+
+--- Aggregation by attack category ---
++---------------+-----+------------------+--------------------+
+|attack_category|count|avg_src_bytes     |avg_duration        |
++---------------+-----+------------------+--------------------+
+|normal         |67343|13133.279331185127|168.5873958689099   |
+|DoS            |45909|1176.7823738264829|0.006229715306366943|
+|Probe          |11656|385679.8383665065 |2074.8581846259435  |
+|R2L            |995  |307727.30050251255|633.4170854271357   |
+|U2R            |52   |906.2307692307693 |80.9423076923077    |
+|NULL           |18   |0.0               |0.0                 |
++---------------+-----+------------------+--------------------+
+
+
+Analytics complete.
